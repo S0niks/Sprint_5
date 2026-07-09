@@ -6,7 +6,6 @@ from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 from locators import (MainPageLocators, RegistrationPageLocators, LoginPageLocators, AccountPageLocators)
 from data import generate_unique_email, VALID_PASSWORD
-import time
 
 @pytest.fixture(scope="function")
 def driver():
@@ -28,10 +27,13 @@ def authenticated_user(driver):
     driver.find_element(*RegistrationPageLocators.NAME_INPUT).send_keys(name)
     driver.find_element(*RegistrationPageLocators.EMAIL_INPUT).send_keys(email)
     driver.find_element(*RegistrationPageLocators.PASSWORD_INPUT).send_keys(VALID_PASSWORD)
+    
     driver.find_element(*RegistrationPageLocators.REGISTER_BUTTON).click()
 
-    time.sleep(3)  # Даём странице входа полностью загрузиться
-    WebDriverWait(driver, 25).until(EC.visibility_of_element_located(LoginPageLocators.LOGIN_BUTTON))
+    # Дожидаемся перехода на страницу /login
+    WebDriverWait(driver, 20).until(EC.url_contains('/login'))
+    # Ждем, пока кнопка «Войти» станет доступна для клика
+    WebDriverWait(driver, 15).until(EC.element_to_be_clickable(LoginPageLocators.LOGIN_BUTTON))
 
     driver.find_element(*LoginPageLocators.EMAIL_INPUT).send_keys(email)
     driver.find_element(*LoginPageLocators.PASSWORD_INPUT).send_keys(VALID_PASSWORD)
@@ -52,8 +54,10 @@ def registered_user_logged_out(driver):
     driver.find_element(*RegistrationPageLocators.PASSWORD_INPUT).send_keys(VALID_PASSWORD)
     driver.find_element(*RegistrationPageLocators.REGISTER_BUTTON).click()
 
-    time.sleep(3)
-    WebDriverWait(driver, 25).until(EC.visibility_of_element_located(LoginPageLocators.LOGIN_BUTTON))
+    # Дожидаемся перехода на страницу /login
+    WebDriverWait(driver, 20).until(EC.url_contains('/login'))
+    # Ждем, пока кнопка «Войти» станет доступна для клика
+    WebDriverWait(driver, 15).until(EC.element_to_be_clickable(LoginPageLocators.LOGIN_BUTTON))
 
     driver.find_element(*LoginPageLocators.EMAIL_INPUT).send_keys(email)
     driver.find_element(*LoginPageLocators.PASSWORD_INPUT).send_keys(VALID_PASSWORD)
